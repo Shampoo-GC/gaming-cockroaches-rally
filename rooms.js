@@ -1,7 +1,7 @@
 'use strict';
 const crypto = require('crypto');
 const Sim = require('./shared/sim');
-const Bot = require('../shared/bot');
+const Bot = require('./shared/bot');
 
 const FILL_ORDER = [0, 2, 1, 3];          // alternate teams as people join
 const EMPTY_ROOM_MS = 120000;
