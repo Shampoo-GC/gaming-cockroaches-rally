@@ -4,7 +4,7 @@ const os = require('os');
 const path = require('path');
 const express = require('express');
 const { WebSocketServer } = require('ws');
-const { rooms, createRoom, startLoop } = require('./server/rooms');
+const { rooms, createRoom, startLoop } = require('./rooms');
 
 const PORT = Number(process.env.PORT) || 3000;
 const HOST = '0.0.0.0';
