@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Gaming Cockroaches Rally</title>
+<meta name="description" content="2D neon badminton with gaming cockroaches. 1v1 or 2v2, offline or online over Radmin VPN.">
+<link rel="icon" href="/img/logo.jpg">
+<link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+<main>
+  <section id="home" class="screen">
+    <header class="brand">
+      <img src="/img/emblem.jpg" alt="Gaming Cockroaches emblem">
+      <h1>Gaming Cockroaches <span>Rally</span></h1>
+    </header>
+    <div class="panel">
+      <label class="field">Your name <input id="name" maxlength="12" placeholder="Roach" autocomplete="off"></label>
+      <div class="seg" id="homeMode" role="group" aria-label="Mode">
+        <button data-mode="1v1">1v1</button><button data-mode="2v2">2v2</button>
+      </div>
+      <div class="preview" id="preview"></div>
+      <h2>Map</h2>
+      <div class="maps" id="homeMaps"></div>
+      <h2>Online</h2>
+      <div class="row">
+        <button id="create" class="primary">Create room</button>
+        <input id="code" maxlength="4" placeholder="CODE" aria-label="Room code">
+        <button id="join">Join</button>
+      </div>
+      <h2>Offline</h2>
+      <div class="row names">
+        <input id="oTeamA" class="teamname a" maxlength="24" placeholder="Team A" aria-label="Team A name" autocomplete="off">
+        <input id="oTeamB" class="teamname b" maxlength="24" placeholder="Team B" aria-label="Team B name" autocomplete="off">
+      </div>
+      <div class="row">
+        <button id="solo">Play vs bots</button>
+        <button id="couch">2 players, one keyboard</button>
+      </div>
+      <div class="row">
+        <select id="level" aria-label="Bot difficulty"><option value="0">Easy bots</option><option value="1" selected>Medium bots</option><option value="2">Hard bots</option></select>
+        <select id="goal" aria-label="Points"><option value="7">7 points</option><option value="11" selected>11 points</option><option value="21">21 points</option></select>
+        <label class="check"><input type="checkbox" id="powerups" checked> Power-ups</label>
+      </div>
+      <p id="homeNote" role="status"></p>
+    </div>
+  </section>
+
+  <section id="lobby" class="screen" hidden>
+    <div class="panel wide">
+      <div class="row spread">
+        <span class="badge">ROOM <b id="lobbyCode">----</b></span>
+        <button id="leave">Leave room</button>
+      </div>
+      <div class="share">
+        <span id="shareLabel">Radmin VPN link</span>
+        <div class="row"><input id="link" readonly aria-label="Share link"><button id="copy">Copy</button></div>
+        <small id="shareHint"></small>
+      </div>
+      <div class="seg" id="lobbyMode" role="group" aria-label="Mode">
+        <button data-mode="1v1">1v1</button><button data-mode="2v2">2v2</button>
+      </div>
+      <div class="teams">
+        <div class="team a"><h2>Left side</h2><input id="teamNameA" class="teamname a" maxlength="24" placeholder="Team A" aria-label="Team A name" autocomplete="off"><div id="teamA"></div></div>
+        <div class="team b"><h2>Right side</h2><input id="teamNameB" class="teamname b" maxlength="24" placeholder="Team B" aria-label="Team B name" autocomplete="off"><div id="teamB"></div></div>
+      </div>
+      <p class="hint" id="slotHint"></p>
+      <h2>Map <small id="mapHint"></small></h2>
+      <div class="maps" id="lobbyMaps"></div>
+      <div class="row" id="hostOptions">
+        <select id="lLevel" aria-label="Bot difficulty"><option value="0">Easy bots</option><option value="1">Medium bots</option><option value="2">Hard bots</option></select>
+        <select id="lGoal" aria-label="Points"><option value="7">7 points</option><option value="11">11 points</option><option value="21">21 points</option></select>
+        <label class="check"><input type="checkbox" id="lPowerups"> Power-ups</label>
+      </div>
+      <div class="row">
+        <button id="char">Change character</button>
+        <button id="char2" hidden>Change P2 character</button>
+        <button id="local2">Add keyboard player 2</button>
+        <button id="start" class="primary">Start match</button>
+      </div>
+      <p id="lobbyNote" role="status"></p>
+    </div>
+  </section>
+
+  <section id="game" class="screen" hidden>
+    <div class="hud">
+      <span class="badge" id="roomBadge"></span>
+      <div class="score" aria-live="polite">
+        <span class="ta" id="hudA">Team A</span><b id="sA">0</b><i>:</i><b id="sB">0</b><span class="tb" id="hudB">Team B</span>
+      </div>
+      <div class="tools">
+        <span id="ping"></span>
+        <button id="mute" aria-pressed="false">Sound on</button>
+        <button id="back">Lobby</button>
+      </div>
+    </div>
+    <div class="stage">
+      <canvas id="c" aria-label="Game court"></canvas>
+      <div id="banner"></div>
+    </div>
+    <div id="pad">
+      <div><button data-k="1" aria-label="Left">◀</button><button data-k="2" aria-label="Right">▶</button><button data-k="4">Jump</button></div>
+      <div><button data-k="8">Hit</button><button data-k="16">Smash</button><button data-k="32">Drop</button></div>
+    </div>
+    <p class="help"><b>A/D</b> move · <b>W</b> jump · hold <b>Space</b> to charge, release to hit · <b>E</b> smash · <b>I</b> drop (K and L also work).
+      <span id="setHelp"><b>Set/pass (2v2):</b> on your team's first touch, hold <i>away</i> from the net and Drop.</span>
+      <span id="p2Help"><br><b>Player 2:</b> arrows, Enter hit, comma smash, period drop.</span></p>
+  </section>
+</main>
+<div id="over" role="dialog" aria-modal="true" aria-labelledby="outcome" hidden>
+  <p class="kicker">Match result</p>
+  <h2 id="outcome"></h2>
+  <div class="headline"><span class="ta" id="rA"></span><b id="final"></b><span class="tb" id="rB"></span></div>
+  <div class="result">
+    <div class="side a" id="sideA"></div>
+    <div id="mvp"></div>
+    <div class="side b" id="sideB"></div>
+  </div>
+  <h3>Match summary</h3>
+  <p id="summary"></p>
+  <div class="row"><button id="rematch" class="big solid">Rematch</button><button id="toLobby" class="big">Back to Lobby</button></div>
+</div>
+<script src="/shared/sim.js"></script>
+<script src="/shared/bot.js"></script>
+<script src="/js/audio.js"></script>
+<script src="/js/input.js"></script>
+<script src="/js/net.js"></script>
+<script src="/js/render.js"></script>
+<script src="/js/main.js"></script>
+</body>
+</html>

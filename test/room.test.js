@@ -1,0 +1,40 @@
+'use strict';
+const assert = require('assert');
+const Sim = require('../shared/sim');
+const { createRoom } = require('../server/rooms');
+const inbox = [];
+const ws = { readyState: 1, bufferedAmount: 0, send: d => inbox.push(JSON.parse(d)) };
+const room = createRoom(() => ({ radmin: '', lan: [] }));
+const token = room.join(ws, { name: 'Host' });
+room.handle(token, { t: 'config', goal: 7 });
+room.handle(token, { t: 'config', map: 'volcano' });
+room.handle(token, { t: 'config', map: 'nope' });
+assert.strictEqual(room.map, 'volcano');
+room.handle(token, { t: 'team', team: 0, name: ' <b>তেলাপোকা দল</b> ' });
+assert.strictEqual(room.teams[0], 'bতেলাপোকা দলb');   // markup stripped, Bengali vowel signs kept
+const guestToken = room.join({ ...ws, send() {} }, { name: 'Guest' });
+room.handle(guestToken, { t: 'team', team: 0, name: 'Hijack' });
+assert.notStrictEqual(room.teams[0], 'Hijack', 'guest cannot rename the other team');
+room.handle(guestToken, { t: 'team', team: 1, name: 'Neon Vipers' });
+assert.strictEqual(room.teams[1], 'Neon Vipers');
+room.handle(token, { t: 'char' });
+const chars = room.roomState(token).slots.map(s => s.char);
+assert.strictEqual(new Set(chars).size, 4, 'four different characters');
+room.handle(guestToken, { t: 'leave' });
+room.leave(guestToken, room.clients.get(guestToken).ws, true);
+room.handle(token, { t: 'start' });
+room.match.score = [6, 0];
+for (let i = 0; i < 20000 && room.phase === 'match'; i++) {
+  room.handle(token, { t: 'in', k: [i % 40 < 20 ? 8 : 0, 0] });
+  room.tick(); room.snapshot();
+}
+assert.strictEqual(room.phase, 'over');
+assert(inbox.some(m => m.t === 'over' && m.stats.longestRally >= 1 && Sim.ACTIVE['2v2'].includes(m.mvp)), 'game-over stats and MVP sent');
+room.handle(token, { t: 'rematch' });
+assert.strictEqual(room.phase, 'match');
+assert.deepStrictEqual(room.match.score, [0, 0]);
+room.handle(token, { t: 'lobby' });
+assert.strictEqual(room.phase, 'lobby');
+room.handle(token, { t: 'local2' });
+assert.strictEqual(room.seatsOf(token).length, 2, 'second keyboard player gets a seat');
+console.log('room flow OK');
